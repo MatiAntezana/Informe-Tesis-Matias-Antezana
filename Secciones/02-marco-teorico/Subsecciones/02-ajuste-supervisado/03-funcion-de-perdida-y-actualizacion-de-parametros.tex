@@ -1,6 +1,6 @@
 \subsection{Función de pérdida y actualización de parámetros}
 \label{sec:sft-actualizacion}
-Para el caso en que se supervisan únicamente los tokens de respuesta, la función de pérdida puede escribirse como el logaritmo de verosimilitud negativo promediado sobre esos tokens,
+Una configuración del ajuste fino supervisado calcula la pérdida solo sobre los tokens de la respuesta. En ese caso, los tokens de la consulta siguen condicionando las predicciones del modelo, aunque queden fuera de los objetivos directos de la pérdida. La función se escribe como el promedio del logaritmo negativo de la probabilidad asignada a cada token de referencia,
 \begin{equation}
 \mathcal{L}_{\mathrm{SFT}}(\theta)=
 -\frac{1}{\sum_{i=1}^{N}T_i}
@@ -9,6 +9,15 @@ Para el caso en que se supervisan únicamente los tokens de respuesta, la funci�
 \label{eq:sft}
 \end{equation}
 Esta expresión corresponde a una entropía cruzada con el token de referencia como etiqueta y penaliza que el modelo le asigne una probabilidad baja. En esta formulación, el promedio por tokens hace que una respuesta más larga aporte más términos al conjunto, por lo que no equivale a promediar primero la pérdida de cada respuesta y luego dar el mismo peso a todos los ejemplos. La maximización de probabilidades condicionales constituye el objetivo supervisado, independientemente de qué parámetros se permitan modificar~\cite{hu2022lora}.
+
+La figura~\ref{fig:sft-perdida-token} ilustra este cálculo con una respuesta de dos tokens. Cada barra muestra la pérdida que resulta de la probabilidad asignada al token correcto, y la línea discontinua marca el promedio de ambas.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/02-marco-teorico/02-ajuste-supervisado/sft-perdida-token}
+\caption{Pérdida por token y promedio para una respuesta de dos tokens.}
+\label{fig:sft-perdida-token}
+\end{figure}
 
 Para expresar explícitamente la selección de posiciones, sea $z_i$ la secuencia completa del ejemplo y $m_{i,t}\in\{0,1\}$ una máscara que indica si el token en la posición $t$ contribuye a la pérdida. Entonces,
 \begin{equation}
@@ -25,7 +34,7 @@ El entrenamiento procesa un batch, calcula las probabilidades y la pérdida, obt
 -\eta\,\nabla_{\theta_{\mathrm{train}}}\mathcal{L}_{\mathrm{SFT}},
 \label{eq:sft-actualizacion}
 \end{equation}
-donde $\eta$ es la tasa de aprendizaje. Esta expresión explica la dirección de la actualización, aunque optimizadores como AdamW utilizan además estimaciones de momentos del gradiente y decaimiento de pesos separado de la actualización adaptativa, por lo que su operación no se reduce a ese paso básico~\cite{loshchilov2019adamw}.
+donde $\eta$ es la tasa de aprendizaje, que regula el tamaño del paso. Como el gradiente señala la dirección en la que más aumenta la pérdida, el descenso de gradiente mueve los parámetros entrenables en el sentido contrario, mientras que AdamW adapta ese paso mediante estimaciones del primer y segundo momento de los gradientes y aplica el decaimiento de pesos por separado~\cite{loshchilov2019adamw}.
 
 El microbatch determina cuántos ejemplos se procesan simultáneamente, mientras que la acumulación de gradientes combina varias operaciones antes de actualizar los parámetros y permite aumentar el batch efectivo bajo restricciones de memoria. Por otra parte, una época corresponde a un recorrido por el conjunto de entrenamiento y la tasa de aprendizaje controla la escala de los cambios, por lo que estas decisiones deben interpretarse junto con la pérdida de validación, cuyo descenso indica un mejor ajuste a las referencias de ese conjunto.
 

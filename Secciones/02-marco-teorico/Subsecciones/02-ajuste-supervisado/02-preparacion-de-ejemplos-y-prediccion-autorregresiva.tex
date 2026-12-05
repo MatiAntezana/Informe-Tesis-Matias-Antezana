@@ -10,12 +10,12 @@ donde $\theta$ representa los parámetros del modelo y $y_{i,<t}$ contiene los t
 
 Durante el entrenamiento se aplica teacher forcing, una técnica que utiliza los tokens anteriores de la respuesta de referencia como contexto para predecir el siguiente token. En cada posición, el modelo recibe la consulta y la parte de la referencia que precede al token esperado, y la pérdida compara la distribución que produce con ese token correcto. Así, aunque asigne mayor probabilidad a un token incorrecto, las predicciones siguientes siguen utilizando el historial de la referencia. En cambio, durante la generación, el contexto se amplía con los tokens que el propio modelo va produciendo, de modo que un error puede influir en las predicciones posteriores.
 
-Como la referencia completa está disponible durante el entrenamiento, un Transformer causal puede calcular las predicciones de distintas posiciones en paralelo, utilizando una máscara de atención que impide acceder a los tokens futuros~\cite{vaswani2017attention}. La figura~\ref{fig:sft-secuencia} muestra cómo se organizan el contexto, la respuesta y el relleno, distinguiendo qué información utiliza el modelo de qué posiciones se supervisan.
+Como la referencia completa está disponible durante el entrenamiento, un Transformer causal puede calcular las predicciones de distintas posiciones en paralelo, aunque para predecir cada token de la respuesta la máscara de atención solo permite consultar los tokens anteriores~\cite{vaswani2017attention}. La figura~\ref{fig:sft-secuencia} muestra la configuración convencional que describen Chatterjee et al.~\cite{chatterjee2025instructionloss}. En esta configuración, la máscara de pérdida marca con un $1$ los tokens de respuesta que se usan para calcular la pérdida y con un $0$ los de la entrada y el relleno. Así, la entrada sigue dando contexto a las predicciones aunque sus tokens queden fuera del cálculo de la pérdida.
 
 \begin{figure}[htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{Figuras/02-marco-teorico/02-ajuste-supervisado/sft-secuencia-tokens.png}
-\caption{Secuencia de tokens con pérdida calculada únicamente sobre la respuesta.}
+\input{Figuras/02-marco-teorico/02-ajuste-supervisado/sft-secuencia-tokens}
+\caption{Predicción del siguiente token con pérdida solo sobre la respuesta.}
 \label{fig:sft-secuencia}
 \end{figure}
 

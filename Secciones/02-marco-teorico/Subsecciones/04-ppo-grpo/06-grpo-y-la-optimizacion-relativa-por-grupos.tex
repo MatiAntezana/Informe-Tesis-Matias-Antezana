@@ -9,12 +9,17 @@ A_i=\frac{r_i-\overline{r}}{\sigma_r+\varepsilon_n},
 \end{equation}
 En esta ecuación, $\overline{r}$ es el promedio de las recompensas y $\sigma_r$ es su desviación estándar. El término pequeño $\varepsilon_n$ evita dividir por cero. La formulación original normaliza con la media y la desviación estándar, aunque la forma de calcular esta última y el término de estabilidad pueden variar entre implementaciones~\cite{shao2024deepseekmath}.
 
-Cuando una respuesta queda por encima del promedio, su ventaja es positiva y el objetivo favorece que el modelo vuelva a generarla. Si queda por debajo, ocurre lo contrario. Cuando todas las recompensas son iguales, las ventajas son cero y la actualización puede seguir recibiendo una señal de la regularización. La figura~\ref{fig:grpo-ejemplo} muestra cómo cambia la ventaja entre cuatro respuestas de un mismo grupo.
+Cuando una respuesta queda por encima del promedio, su ventaja es positiva y el objetivo favorece que el modelo vuelva a generarla. Si queda por debajo, ocurre lo contrario. Cuando todas las recompensas son iguales, las ventajas son cero y la actualización puede seguir recibiendo una señal de la regularización. La figura~\ref{fig:ppo-grpo-arquitectura} compara cómo circula la información al estimar la ventaja en PPO y GRPO, y la figura~\ref{fig:grpo-ejemplo} ilustra el cálculo por grupos con cuatro respuestas.
 
-\begin{figure}[htbp]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=0.95\textwidth]{Figuras/02-marco-teorico/04-ppo-grpo/rl-grpo-grupo.png}
-\caption{Ejemplo ilustrativo de comparación de recompensas y ventajas en GRPO.}
+\input{Figuras/02-marco-teorico/04-ppo-grpo/ppo-grpo-ventajas}
+\caption{Arquitectura de entrenamiento de PPO y GRPO. Adaptado de DeepSeekMath~\cite{shao2024deepseekmath}.}
+\label{fig:ppo-grpo-arquitectura}
+
+\par\medskip
+\includegraphics[width=0.82\textwidth]{Figuras/02-marco-teorico/04-ppo-grpo/rl-grpo-grupo.png}
+\caption{Ejemplo numérico de estimación de la ventaja en GRPO.}
 \label{fig:grpo-ejemplo}
 \end{figure}
 
@@ -22,7 +27,7 @@ Para relacionar esa comparación con la actualización de parámetros, puede esc
 \begin{equation}
 \begin{aligned}
 J_{\mathrm{GRPO}}(\theta)
-&=\mathbb{E}_{x,\{y_i\}\sim\pi_{\mathrm{old}}}\left[
+&=\mathbb{E}_{x\sim\mathcal{D},\,\{y_i\}_{i=1}^{G}\sim\pi_{\mathrm{old}}(\cdot\mid x)}\left[
 \frac{1}{G}\sum_{i=1}^{G}\frac{1}{T_i}\sum_{t=1}^{T_i}
 \left(C_{i,t}(\theta)-\beta D_{i,t}(\theta)\right)\right],\\
 C_{i,t}(\theta)
@@ -30,10 +35,15 @@ C_{i,t}(\theta)
 \operatorname{clip}(\rho_{i,t}(\theta),1-\epsilon_c,1+\epsilon_c)A_i\right),\\
 \rho_{i,t}(\theta)
 &=\frac{\pi_\theta(y_{i,t}\mid x,y_{i,<t})}
-{\pi_{\mathrm{old}}(y_{i,t}\mid x,y_{i,<t})}.
+{\pi_{\mathrm{old}}(y_{i,t}\mid x,y_{i,<t})},\\
+D_{i,t}(\theta)
+&=z_{i,t}(\theta)-\log z_{i,t}(\theta)-1,\qquad
+z_{i,t}(\theta)
+=\frac{\pi_{\mathrm{ref}}(y_{i,t}\mid x,y_{i,<t})}
+{\pi_\theta(y_{i,t}\mid x,y_{i,<t})}.
 \end{aligned}
 \label{eq:objetivo-grpo}
 \end{equation}
-Las consultas se toman de $\mathcal{D}$ y las respuestas se generan con la política de recolección. Para cada token, $C_{i,t}$ combina su razón de probabilidades con la ventaja de la respuesta y aplica el mismo recorte que en PPO. A ese término se le resta $\beta D_{i,t}$, que penaliza la distancia respecto de la política de referencia en el contexto del token~\cite{shao2024deepseekmath}. Luego se promedian los términos de cada respuesta sobre sus $T_i$ tokens, de modo que todas tengan el mismo peso al promediar el grupo. Maximizar $J_{\mathrm{GRPO}}$ equivale a minimizar la pérdida $\mathcal{L}_{\mathrm{GRPO}}=-J_{\mathrm{GRPO}}$.
+De $\mathcal{D}$ se toma una consulta $x$ y, para ella, la política de recolección genera $G$ respuestas. Para cada token, $C_{i,t}$ combina la razón de probabilidades $\rho_{i,t}$ con la ventaja de la respuesta y aplica el mismo recorte que en PPO. El término $D_{i,t}$ es la estimación por token de la divergencia KL usada en DeepSeekMath, que evalúa el token muestreado $y_{i,t}$ bajo la política actual y la de referencia, condicionadas a la misma consulta y al mismo prefijo~\cite{shao2024deepseekmath}. Su peso en el objetivo es $\beta$. Luego se promedian los términos de cada respuesta sobre sus $T_i$ tokens, de modo que todas tengan el mismo peso al promediar el grupo. Maximizar $J_{\mathrm{GRPO}}$ equivale a minimizar la pérdida $\mathcal{L}_{\mathrm{GRPO}}=-J_{\mathrm{GRPO}}$.
 
-Con una recompensa al final de la respuesta, la misma ventaja se aplica a todos sus tokens. También hay variantes que usan señales durante la generación o cambian la normalización y la ponderación por longitud~\cite{shao2024deepseekmath,deepseek2025r1}. Para reproducir un entrenamiento conviene indicar la variante y la recompensa utilizada. También importa informar $G$, que cuenta las respuestas por consulta, mientras que el tamaño del microbatch y la acumulación de gradientes describen cómo se agrupan las muestras para calcular las actualizaciones (sección~\ref{sec:sft-actualizacion}).
+Con una recompensa al final de la respuesta, la misma ventaja se aplica a todos sus tokens. DeepSeekMath describe también una variante con supervisión por pasos, que calcula la ventaja de cada token sumando las recompensas normalizadas de su propio paso y de los pasos posteriores~\cite{shao2024deepseekmath}. Trabajos posteriores revisaron la ponderación de la formulación original. Dr.~GRPO elimina la división por la desviación estándar del grupo y la normalización por longitud de cada respuesta~\cite{liu2025drgrpo}, mientras que DAPO promedia la pérdida sobre el total de tokens del grupo~\cite{yu2025dapo}. Para reproducir un entrenamiento conviene indicar la variante y la recompensa utilizada. También importa informar $G$, que cuenta las respuestas por consulta, mientras que el tamaño del microbatch y la acumulación de gradientes describen cómo se agrupan las muestras para calcular las actualizaciones (sección~\ref{sec:sft-actualizacion}).

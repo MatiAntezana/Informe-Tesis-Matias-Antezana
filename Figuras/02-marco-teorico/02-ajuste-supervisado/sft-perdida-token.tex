@@ -1,0 +1,25 @@
+\begingroup
+\definecolor{sftanswer}{HTML}{376E2E}
+\definecolor{sftmodel}{HTML}{4B96B3}
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.65\textwidth,height=4.9cm,
+  axis lines=left,axis line style={black!65},
+  xmin=0.4,xmax=2.66,ymin=0,ymax=1.96,
+  xtick={1,2},xticklabels={$y_1$ con $p=0{,}8$,$y_2$ con $p=0{,}2$},
+  ytick={0,0.5,1,1.5},yticklabels={$0$,$0{,}5$,$1$,$1{,}5$},
+  ylabel={Pérdida por token},
+  label style={font=\small},tick label style={font=\small},
+  ymajorgrids,grid style={black!13}
+]
+\addplot[ybar,bar width=20pt,fill=sftanswer!70,draw=sftanswer]
+  coordinates {(1,0.22314) (2,1.60944)};
+\addplot[sftmodel!85!black,dashed,thick]
+  coordinates {(0.4,0.91629) (2.66,0.91629)};
+\node[anchor=south west,font=\small,text=sftmodel!75!black]
+  at (axis cs:0.46,0.94) {Promedio $0{,}92$};
+\node[anchor=south,font=\small] at (axis cs:1,0.235) {$0{,}22$};
+\node[anchor=south,font=\small] at (axis cs:2,1.62) {$1{,}61$};
+\end{axis}
+\end{tikzpicture}
+\endgroup

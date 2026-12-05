@@ -1,0 +1,26 @@
+\begingroup
+\singlespacing
+\begin{tikzpicture}[>=Stealth,
+  card/.style={draw=blue!35!black,fill=blue!5,rounded corners=4pt,
+    align=center,minimum height=.85cm,text width=3.3cm,font=\small},
+  decision/.style={card,minimum height=.85cm},
+  arrow/.style={->,thick,draw=black!55}]
+\node[card,text width=10.65cm] (criterion) at (4.25,1.6)
+  {\textbf{Criterio de la rúbrica}\\Indica que el plazo es de dos semanas};
+\node[card] (a) at (0,0) {«El plazo es de dos semanas»};
+\node[card] (b) at (4.25,0) {«Hay 14 días»};
+\node[card] (c) at (8.5,0) {«El plazo es de dos días»};
+\draw[thick,draw=black!55] (criterion.south) -- (4.25,.82);
+\draw[thick,draw=black!55] (0,.82) -- (8.5,.82);
+\foreach \x/\dest in {0/a,4.25/b,8.5/c} \draw[arrow] (\x,.82) -- (\dest.north);
+\node[decision,draw=teal!55!black,fill=teal!9] (da) at (0,-1.4)
+  {\textbf{Cumple}\\Coincidencia literal};
+\node[decision,draw=teal!55!black,fill=teal!9] (db) at (4.25,-1.4)
+  {\textbf{Cumple}\\Formulación equivalente};
+\node[decision,draw=orange!65!black,fill=orange!10] (dc) at (8.5,-1.4)
+  {\textbf{No cumple}\\Plazo diferente};
+\draw[arrow] (a) -- (da);
+\draw[arrow] (b) -- (db);
+\draw[arrow] (c) -- (dc);
+\end{tikzpicture}
+\endgroup

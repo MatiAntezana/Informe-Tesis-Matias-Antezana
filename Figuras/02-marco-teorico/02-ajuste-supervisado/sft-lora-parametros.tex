@@ -1,31 +1,38 @@
 \begingroup
 \singlespacing
 \definecolor{loratrain}{HTML}{286B9B}
-\definecolor{lorafixed}{HTML}{87929A}
+\definecolor{lorafixed}{HTML}{68737D}
+\definecolor{loraquant}{HTML}{AC4A1B}
 \begin{tikzpicture}[>=Stealth,
-  block/.style={draw,line width=0.8pt,rounded corners=3pt,align=center,
-    minimum height=1.0cm,minimum width=1.8cm,inner sep=6pt,font=\small},
-  train/.style={draw=loratrain,fill=loratrain!9},
-  fixed/.style={draw=lorafixed,fill=lorafixed!12},
-  flow/.style={->,line width=0.85pt,draw=black!65}]
-\node[font=\normalsize] (input) at (0,0) {$x$};
-\coordinate (split) at (0.7,0);
-\node[block,fixed,minimum width=2.5cm] (base) at (3.3,1.25) {$W_0$\\Congelada};
-\node[block,train] (a) at (2.0,-1.2) {$A$\\Entrenable};
-\node[block,train] (b) at (4.5,-1.2) {$B$\\Entrenable};
-\node[block,minimum width=1.0cm,draw=black!45] (scale) at (6.7,-1.2) {$\alpha/r$};
-\node[circle,draw=black!60,minimum size=7mm,inner sep=0pt] (sum) at (8.3,1.25) {$+$};
-\node[font=\normalsize] (output) at (9.4,1.25) {$y$};
-\draw[draw=black!65,line width=0.85pt] (input) -- (split);
-\fill[black!65] (split) circle (1.3pt);
-\draw[flow,draw=lorafixed] (split) |- (base.west);
-\draw[flow,draw=lorafixed] (base) -- (sum);
-\draw[flow,draw=loratrain] (split) |- (a.west);
-\draw[flow,draw=loratrain] (a) -- (b);
-\draw[flow,draw=loratrain] (b) -- (scale);
-\draw[flow,draw=loratrain] (scale.east) -| (sum.south);
-\draw[flow] (sum) -- (output);
-\node[font=\small,align=center] at (4.7,-2.6)
-  {$y=W_0x+\dfrac{\alpha}{r}BAx$};
+  block/.style={draw,rounded corners=3pt,align=center,text width=2.43cm,
+    minimum height=1.45cm,inner sep=4pt,font=\small},
+  train/.style={draw=loratrain,fill=loratrain!10},
+  fixed/.style={draw=lorafixed,fill=lorafixed!10},
+  quant/.style={draw=loraquant,fill=loraquant!10},
+  flow/.style={->,line width=0.75pt,draw=black!65}]
+\foreach \offset/\title/\storage/\storagecolor/\projection in {
+  0/{LoRA estándar}/{$W_0$ congelada}/fixed/{$W_0h$\\Proyección base},
+  6.6/{QLoRA}/{$W_0$ congelada\\en 4 bits}/quant/
+    {$\widetilde{W}_0h$\\Descuantizada\\a BF16}%
+}{
+  \begin{scope}[xshift=\offset cm]
+  \node[font=\small\bfseries] at (0,0) {\title};
+  \node[font=\small] (input) at (0,-0.61) {Entrada $h$};
+  \node[block,\storagecolor,minimum height=0.93cm] (stored) at (-1.66,-1.29) {\storage};
+  \node[block,fixed] (base) at (-1.66,-2.83) {\projection};
+  \node[block,train] (adapter) at (1.66,-2.83)
+    {Adaptador\\$(\alpha/r)BAh$\\$A$ y $B$ entrenables};
+  \node[circle,draw=black!60,minimum size=6mm,inner sep=0pt] (sum) at (0,-4.02) {$+$};
+  \node[font=\small] (out) at (0,-4.62) {Salida $h'$};
+  \draw[flow] (stored) -- (base);
+  \draw[line width=0.75pt,draw=black!65] (input.south) -- (0,-2.83);
+  \draw[flow] (0,-2.83) -- (base.east);
+  \draw[flow] (0,-2.83) -- (adapter.west);
+  \draw[flow] (base.south) |- (sum.west);
+  \draw[flow,loratrain] (adapter.south) |- (sum.east);
+  \draw[flow] (sum) -- (out);
+  \end{scope}
+}
+\draw[black!20] (3.3,0.1) -- (3.3,-4.72);
 \end{tikzpicture}
 \endgroup

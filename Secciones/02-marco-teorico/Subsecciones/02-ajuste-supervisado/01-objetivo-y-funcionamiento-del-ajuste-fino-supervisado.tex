@@ -5,6 +5,6 @@ El ajuste fino supervisado, conocido como Supervised Fine-Tuning (SFT), utiliza 
 \mathcal{D}_{\mathrm{SFT}}=\{(x_i,y_i)\}_{i=1}^{N},
 \label{eq:datos-sft}
 \end{equation}
-donde $x_i$ reúne la instrucción, la consulta y el contexto disponible, $y_i$ es la respuesta de referencia y $N$ indica la cantidad de ejemplos. El entrenamiento busca aumentar la probabilidad de esas respuestas condicionadas a sus entradas, por lo que las demostraciones determinan qué contenido y qué formas de respuesta se favorecen.
+donde $x_i$ reúne la instrucción, la consulta y el contexto disponible, $y_i$ es la respuesta de referencia y $N$ indica la cantidad de ejemplos. Como el entrenamiento busca aumentar la probabilidad de cada respuesta de referencia dada su entrada~\cite{hu2022lora}, las demostraciones orientan al modelo hacia determinados contenidos y formas de responder.
 
 

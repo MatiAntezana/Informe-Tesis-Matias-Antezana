@@ -1,7 +1,7 @@
 \section{Aciertos y errores en las respuestas generadas}
 \label{sec:resultados-cualitativos}
 
-El cuadro~\ref{tab:resultados-ejemplos} reúne cuatro ejemplos de diferencias favorables y desfavorables al modelo con GRPO, mediante fragmentos originales en inglés contrastados con las respuestas completas.
+El cuadro~\ref{tab:resultados-ejemplos} reúne cuatro ejemplos de la primera etapa que comparan las respuestas de SFT-90 y SFT-90 + GRPO. Los fragmentos se conservaron en inglés y se cotejaron con las respuestas completas.
 
 \begingroup
 \renewcommand{\tablename}{Cuadro}
@@ -59,6 +59,6 @@ Recomendaciones sin evidencia para prevenir el cólera.
 \end{longtable}
 \endgroup
 
-En la consulta sobre calambres, SFT incluyó dieta y consulta médica, y SFT + GRPO añadió ejercicios para cubrir las tres indicaciones. Ante la visión borrosa, formuló preguntas sobre síntomas asociados. Sin embargo, también agregó ejemplos innecesarios para definir contraindicación y una medida sin evidencia para el cólera, según el juez local.
+En la consulta sobre calambres, SFT-90 incluyó dieta y consulta médica. SFT-90 + GRPO añadió los ejercicios y cubrió las tres indicaciones. Ante la visión borrosa, SFT-90 + GRPO preguntó por síntomas asociados, mientras que SFT-90 pidió más detalles de forma general.
 
-Tras la adaptación supervisada, GRPO comparó varias respuestas por consulta y favoreció aquellas con mayor recompensa relativa, calculada mediante rúbricas que valoraron la recuperación de conceptos de referencia. La retirada gradual de ayudas buscó favorecer respuestas autónomas, un mecanismo compatible con la mayor cobertura observada, aunque su efecto causal no quedó demostrado.
+En la consulta sobre contraindicaciones, SFT-90 + GRPO añadió ejemplos cuando se pedía una definición breve. En el caso del cólera, el juez local marcó una recomendación sin respaldo. Los cuatro casos ilustran el patrón de la figura~\ref{fig:resultados-criterios}, donde el modelo con GRPO cumplió más criterios positivos y también activó más criterios negativos.

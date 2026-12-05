@@ -1,20 +1,27 @@
 \begingroup
 \singlespacing
 \begin{tikzpicture}[>=Stealth,
- box/.style={draw,rounded corners=2pt,align=center,text width=3.2cm,minimum height=1.1cm,font=\small},
- lbl/.style={font=\small,align=center}]
+  box/.style={draw,rounded corners=2pt,align=center,text width=3.2cm,
+    minimum height=1.1cm,font=\small},
+  flow/.style={->,thick},
+  lbl/.style={font=\small,align=center}]
 \node[box] (q) at (0,0) {Consultas del conjunto de entrenamiento};
-\node[box] (p) at (4.5,0) {Política de recolección\\Generación de respuestas};
+\node[box] (p) at (4.5,0) {Política de\\recolección};
 \node[box] (e) at (9,0) {Evaluador externo\\Cálculo de recompensas};
-\node[box] (u) at (0,-2.5) {Política actual\\Actualización de parámetros};
-\node[box] (a) at (4.5,-2.5) {Ventajas y probabilidades de los tokens};
-\node[box,dashed] (ref) at (9,-2.5) {Política de referencia\\Comparación mediante KL};
-\draw[->] (q)--(p); \draw[->] (p)--(e);
-\draw[->] (e.south)--(9,-1.25)-|(a.north east);
-\draw[->] (p.south)--(a.north);
-\draw[->] (a)--(u);
-\draw[->,dashed] (ref.south)--++(0,-0.6)-|(u.south);
-\draw[->] (u.west)--(-2.2,-2.5)--(-2.2,1.35)--(4.5,1.35)--(p.north);
-\node[lbl] at (4.1,1.95) {La política actualizada se usa en la siguiente iteración};
+\node[box] (sample) at (4.5,-1.73) {Consultas y respuestas\\muestreadas};
+\node[box] (u) at (0,-3.75) {Política actual\\Actualización de parámetros};
+\node[box,dashed] (ref) at (4.5,-3.75) {Comparación KL\\Política actual y de referencia};
+\node[box] (a) at (9,-3.75) {Ventajas y razones de probabilidades};
+
+\draw[flow] (q) -- (p);
+\draw[flow] (p) -- (sample);
+\draw[flow] (sample.east) -| (e.south);
+\draw[flow] (9,-1.73) -- (a.north);
+\draw[flow] (e.east) -- (11.03,0) |- (a.east);
+\draw[flow,dashed] (sample) -- (ref);
+\draw[flow,dashed] (ref) -- (u);
+\draw[flow] (a.south) -- (9,-4.66) -| (u.south);
+\draw[flow] (u.west) -- (-2.2,-3.75) -- (-2.2,1.31) -- (4.5,1.31) -- (p.north);
+\node[lbl] at (4.1,1.80) {La política actualizada se usa en la siguiente iteración};
 \end{tikzpicture}
 \endgroup

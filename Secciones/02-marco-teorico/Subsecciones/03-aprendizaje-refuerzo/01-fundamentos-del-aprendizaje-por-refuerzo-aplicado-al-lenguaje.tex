@@ -4,6 +4,15 @@ El aprendizaje por refuerzo estudia cómo un agente modifica su comportamiento a
 
 En la generación de texto, el modelo de lenguaje actúa como agente y su distribución de probabilidades constituye la política, representada por $\pi_\theta$, donde $\theta$ reúne los parámetros entrenables. Si $x$ es la consulta y $y_{<t}$ contiene los tokens ya generados, el estado en el paso $t$ puede escribirse como $s_t=(x,y_{<t})$, mientras que la acción consiste en seleccionar el token siguiente $y_t$. Por lo tanto, cada elección amplía el contexto disponible para la próxima, y la sucesión de acciones forma una trayectoria que termina cuando se genera el token de fin o se alcanza el límite de longitud. En este caso, el entorno comprende el procedimiento que actualiza el contexto y el mecanismo que evalúa la respuesta, sin que sea necesario interactuar con un paciente real para entrenar sobre consultas almacenadas~\cite{ouyang2022instructgpt}.
 
+La figura~\ref{fig:rl-trayectoria} ilustra los primeros dos pasos de una trayectoria.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/02-marco-teorico/03-aprendizaje-refuerzo/trayectoria-tokens}
+\caption{Transiciones de estado al generar los primeros tokens de una respuesta.}
+\label{fig:rl-trayectoria}
+\end{figure}
+
 Cuando se asigna una recompensa al finalizar la respuesta, un objetivo simplificado consiste en aumentar su valor esperado sobre las consultas de entrenamiento,
 \begin{equation}
 J(\theta)=\mathbb{E}_{x\sim\mathcal{D},\,y\sim\pi_\theta(\cdot\mid x)}[R(x,y)],

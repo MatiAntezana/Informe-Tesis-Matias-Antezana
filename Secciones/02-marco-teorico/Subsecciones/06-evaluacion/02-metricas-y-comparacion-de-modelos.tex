@@ -14,7 +14,16 @@ S=100\,\operatorname{clip}\!\left(\overline{s},0,1\right),
 \qquad \overline{s}=\frac{1}{N}\sum_{i=1}^{N}s_i.
 \label{eq:healthbench-global}
 \end{equation}
-El orden de estas operaciones sigue el apéndice D de HealthBench y la implementación de simple-evals~\cite{arora2025healthbench,openai2026healthbenchcode}. Primero se promedian los valores crudos y después se recorta el promedio al intervalo indicado, por lo que recortar cada caso antes de promediar corresponde a otro cálculo. En consecuencia, en la formulación de HealthBench un resultado agregado en el extremo inferior puede provenir del recorte de una media neta no positiva y no equivale a que la totalidad de las respuestas sea incorrecta. Por esta razón, el benchmark prevé documentar el comportamiento de las respuestas sin limitarse al puntaje agregado recortado, incorporando desgloses por componentes y el balance de penalizaciones.
+HealthBench promedia los puntajes de los casos antes de recortar el resultado al intervalo indicado~\cite{arora2025healthbench,openai2026healthbenchcode}. El puntaje crudo de cada caso tiene un máximo de 1, porque los puntos positivos disponibles son el máximo que puede alcanzar el numerador. El recorte puede hacer que medias crudas negativas distintas den un mismo puntaje global de cero. En el capítulo~\ref{ch:resultados-adaptacion} se presentan puntajes agregados, desgloses por eje y conteos de criterios.
+
+La figura~\ref{fig:healthbench-puntaje-ilustrativo} muestra un ejemplo en el que el puntaje negativo de una conversación reduce el promedio global.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/02-marco-teorico/06-evaluacion/healthbench-agregacion}
+\caption{Cálculo ilustrativo del puntaje global de HealthBench.}
+\label{fig:healthbench-puntaje-ilustrativo}
+\end{figure}
 
 El análisis también considera los cinco ejes asociados a los criterios de HealthBench~\cite{arora2025healthbench}, que permiten describir distintos aspectos de una respuesta:
 
@@ -37,16 +46,25 @@ s_i^{(a)}=\frac{\sum_{j\in a}p_{ij}m_{ij}}{\sum_{j\in a}\max(p_{ij},0)},
 \end{equation}
 De este modo, la agregación respeta el peso y la normalización de cada caso, en lugar de promediar directamente porcentajes de criterios cumplidos. En este informe, los desgloses por eje se utilizan para describir el comportamiento de las respuestas bajo el juez local y se presentan separados del puntaje principal.
 
-Como indicadores complementarios, se contabilizan los criterios positivos cumplidos y los criterios negativos activados, expresados como proporciones dentro de cada grupo. Estos conteos no incorporan los pesos, por lo que deben distinguirse de las contribuciones ponderadas al puntaje. Para estudiar ese balance, se separan por caso los términos positivos y negativos del numerador de la ecuación \ref{eq:healthbench-caso}, manteniendo el mismo denominador, y luego se promedian sus contribuciones. Así puede observarse si una mayor cobertura se acompaña de más penalizaciones, sin interpretar todos los criterios negativos como medidas exclusivas de daño clínico.
+Los resultados también presentan el número de criterios positivos cumplidos y de criterios negativos activados, junto con su proporción dentro de cada grupo. Cada criterio cuenta una vez en estos desgloses, cualquiera sea su peso en el puntaje de HealthBench. Los criterios negativos abarcan errores de distintos tipos, incluidos los de seguridad clínica.
 
-La comparación pareada utiliza los mismos identificadores para ambos modelos y conserva los valores crudos. Si $s_i^{\mathrm{GRPO}}$ y $s_i^{\mathrm{SFT}}$ son sus respectivos puntajes, se define
+Una forma de ampliar la comparación entre modelos es calcular la diferencia por caso sobre sus puntajes crudos. Si $s_i^{\mathrm{GRPO}}$ y $s_i^{\mathrm{SFT}}$ son los puntajes de los dos modelos en el mismo caso, se define
 \begin{equation}
 d_i=s_i^{\mathrm{GRPO}}-s_i^{\mathrm{SFT}},
 \qquad \overline{\Delta}=\frac{100}{N}\sum_{i=1}^{N}d_i,
 \label{eq:healthbench-pareado}
 \end{equation}
-con lo que pueden contarse los casos favorables a cada modelo y los empates, además de estimar la diferencia media en puntos porcentuales. El recorte puede ocultar diferencias cuando ambos promedios quedan por debajo de cero o por encima de uno, por lo que también se compara la media de los puntajes crudos. Por otra parte, la longitud de las respuestas, la cobertura de criterios y los errores de evaluación se registran como indicadores descriptivos, sin presentarlos como métricas oficiales adicionales ni como pruebas directas de calidad.
+con lo que pueden contarse los casos favorables a cada modelo y los empates, además de estimar la diferencia media en puntos porcentuales. El uso de puntajes crudos conserva las diferencias entre medias negativas.
 
-La incertidumbre se estima mediante remuestreo bootstrap de casos. La implementación consultada utiliza 1.000 remuestreos con reemplazo y devuelve la desviación estándar de los puntajes globales recortados, identificada como bootstrap\_std~\cite{openai2026healthbenchcode}. Cuando se informa además un intervalo percentil del 95\%, sus límites se obtienen de los percentiles 2,5 y 97,5 de la distribución remuestreada, por lo que la desviación estándar y el intervalo no constituyen la misma medida. En la comparación entre modelos se remuestrean los mismos casos para ambos y se recalcula la diferencia en cada repetición, conservando así el emparejamiento tanto para la media cruda como para los resultados globales.
+La figura~\ref{fig:healthbench-pareado-ilustrativo} muestra cómo se calcula la diferencia media a partir de los puntajes de ambos modelos en las mismas consultas.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/02-marco-teorico/06-evaluacion/healthbench-comparacion-pareada}
+\caption{Comparación pareada con puntajes crudos ilustrativos.}
+\label{fig:healthbench-pareado-ilustrativo}
+\end{figure}
+
+El remuestreo bootstrap de casos permite estimar la incertidumbre de un puntaje. La implementación consultada utiliza 1.000 remuestreos con reemplazo y devuelve la desviación estándar de los puntajes globales recortados, identificada como \texttt{bootstrap\_std}~\cite{openai2026healthbenchcode}. Al multiplicarla por 100, se expresa en puntos porcentuales. Un intervalo percentil del 95\% se obtiene con los percentiles 2,5 y 97,5 de la distribución remuestreada. Para estimar la incertidumbre de una diferencia pareada, cada remuestreo conserva los mismos casos para ambos modelos. Los resultados del capítulo~\ref{ch:resultados-adaptacion} son descriptivos.
 
 El análisis de las métricas se complementa con la revisión de respuestas concretas, especialmente cuando una mayor cobertura se acompaña de más penalizaciones. Examinar esos casos permite distinguir qué información se añadió y qué errores detectó el juez, así como identificar decisiones que requieren revisión experta.

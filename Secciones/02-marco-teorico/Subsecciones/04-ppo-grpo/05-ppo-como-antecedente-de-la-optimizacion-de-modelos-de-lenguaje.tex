@@ -1,6 +1,6 @@
 \subsection{PPO como antecedente de la optimización de modelos de lenguaje}
 \label{sec:ppo}
-En la variante habitual de Proximal Policy Optimization (PPO), la política genera las acciones y un crítico estima el retorno esperado desde cada estado. Esa estimación sirve de base para calcular la ventaja que guía la actualización, mientras el crítico aprende a partir de los retornos observados. Como las mismas muestras pueden usarse para varias actualizaciones, PPO incorpora un objetivo con recorte para moderar el incentivo a seguir cambiando sus probabilidades~\cite{schulman2017ppo}.
+En la variante habitual de Proximal Policy Optimization (PPO), la política genera las acciones y un crítico estima el retorno esperado desde cada estado. En la figura~\ref{fig:ppo-grpo-arquitectura}, esa estimación alimenta el cálculo de la ventaja mediante la estimación generalizada de la ventaja (\textit{Generalized Advantage Estimation}, GAE). El crítico aprende a partir de los retornos observados. Como las mismas muestras pueden usarse para varias actualizaciones, PPO incorpora un objetivo con recorte para moderar el incentivo a seguir cambiando sus probabilidades~\cite{schulman2017ppo}.
 \begin{equation}
 L^{\mathrm{clip}}(\theta)=\mathbb{E}_{t}\!\left[
 \min\left(\rho_t(\theta)\widehat{A}_t,
@@ -8,7 +8,14 @@ L^{\mathrm{clip}}(\theta)=\mathbb{E}_{t}\!\left[
 \right],
 \label{eq:ppo}
 \end{equation}
-La razón $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\mathrm{old}}(a_t\mid s_t)$ mide cuánto cambió la probabilidad de la acción observada. Si su ventaja estimada $\widehat{A}_t$ es positiva, aumentar esa probabilidad mejora el objetivo hasta que la razón llega al extremo superior del intervalo fijado por $\epsilon_c$. Si la ventaja es negativa, el recorte actúa en el extremo inferior. Así, el recorte modifica el incentivo que reciben las muestras en el objetivo.
+La razón $\rho_t(\theta)=\pi_\theta(a_t\mid s_t)/\pi_{\mathrm{old}}(a_t\mid s_t)$ mide cuánto cambió la probabilidad de la acción observada. Si su ventaja estimada $\widehat{A}_t$ es positiva, aumentar esa probabilidad mejora el objetivo hasta que la razón llega al extremo superior del intervalo fijado por $\epsilon_c$. Si la ventaja es negativa, el recorte actúa en el extremo inferior. De este modo se obtienen los tramos planos de la figura~\ref{fig:ppo-recorte}.
+
+\begin{figure}[htbp]
+\centering
+\input{Figuras/02-marco-teorico/04-ppo-grpo/ppo-recorte}
+\caption{Recorte del objetivo de PPO para ventajas de $+1$ y $-1$, con $\epsilon_c=0{,}2$. Las líneas discontinuas muestran la extensión sin recorte~\cite{schulman2017ppo}.}
+\label{fig:ppo-recorte}
+\end{figure}
 
 InstructGPT usó PPO después del ajuste supervisado. En ese caso, la recompensa provenía de un modelo entrenado con preferencias humanas y la optimización incluía una penalización por alejarse de la política de referencia~\cite{ouyang2022instructgpt}. Estimar el valor con un crítico añade cómputo y memoria, aunque el costo concreto depende de qué componentes se comparten. GRPO reduce ese costo calculando las ventajas a partir de las recompensas de un grupo de respuestas~\cite{shao2024deepseekmath}.
 

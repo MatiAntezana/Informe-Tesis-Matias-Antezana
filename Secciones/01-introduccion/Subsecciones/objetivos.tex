@@ -5,9 +5,9 @@ El objetivo de este trabajo es desarrollar y evaluar una metodología de adaptac
 A partir de este objetivo general, se plantean los siguientes objetivos específicos:
 
 \begin{itemize}
-\item \textbf{Establecer una adaptación inicial al dominio:} ajustar un modelo de lenguaje mediante entrenamiento supervisado con consultas y respuestas del dominio, reservando una partición independiente para construir las rúbricas del entrenamiento posterior.
-\item \textbf{Construir una señal de recompensa basada en rúbricas:} extraer conceptos relevantes de las respuestas de referencia de la partición reservada y organizarlos en criterios específicos por consulta, combinando comprobaciones mediante código con evaluación semántica.
-\item \textbf{Integrar las rúbricas y el scaffolding en la optimización con GRPO:} implementar un entrenamiento por refuerzo que retire progresivamente las ayudas proporcionadas al modelo, manteniendo la rúbrica completa para evaluar sus respuestas y una recompensa que favorezca la recuperación de información no presentada como ayuda.
+\item \textbf{Establecer una adaptación inicial al dominio:} ajustar un modelo de lenguaje mediante entrenamiento supervisado con consultas y respuestas del dominio y utilizar datos separados para construir las rúbricas de GRPO.
+\item \textbf{Construir una señal de recompensa basada en rúbricas:} formular criterios específicos por consulta con apoyo en respuestas de referencia y estudiar dos formas de evaluarlos, con detección por código y revisión semántica en la primera etapa y con evaluación semántica por criterio en la segunda.
+\item \textbf{Integrar las rúbricas y el scaffolding en la optimización con GRPO:} retirar las ayudas de forma progresiva y conservar la rúbrica completa para puntuar las respuestas. En la primera etapa, incorporar una recompensa adicional por recuperar información que quedó oculta.
 \item \textbf{Evaluar los alcances y las limitaciones de la metodología:} examinar inicialmente el modelo adaptado mediante SFT y su posterior optimización mediante GRPO utilizando HealthBench como evaluación externa, analizando los cambios por dimensiones y ejemplos de respuestas que permitan identificar mejoras y regresiones.
 \end{itemize}
 

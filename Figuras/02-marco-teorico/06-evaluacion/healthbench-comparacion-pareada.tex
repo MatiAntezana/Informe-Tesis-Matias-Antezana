@@ -1,0 +1,30 @@
+\begingroup
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.83\textwidth,height=4.15cm,
+  axis lines=left,axis line style={black!65},
+  xmin=-.34,xmax=1.24,ymin=.52,ymax=3.48,
+  xtick={-.2,0,.2,.4,.6,.8},xticklabels={$-0{,}2$,$0$,$0{,}2$,$0{,}4$,$0{,}6$,$0{,}8$},
+  ytick={1,2,3},yticklabels={Caso C,Caso B,Caso A},
+  xlabel={Puntaje crudo},
+  label style={font=\small},tick label style={font=\small},
+  xmajorgrids,grid style={black!12},
+  legend style={draw=none,fill=none,at={(0.02,1.05)},anchor=south west,
+    font=\small,legend columns=2,/tikz/every even column/.append style={column sep=5pt}}
+]
+\addplot[black!48,thick,forget plot] coordinates {(-.20,3) (.10,3)};
+\addplot[black!48,thick,forget plot] coordinates {(.60,2) (.50,2)};
+\addplot[only marks,mark=*,mark size=3.1pt,blue!65!black]
+  coordinates {(-.20,3) (.60,2) (.80,1)};
+\addlegendentry{SFT}
+\addplot[only marks,mark=square,mark size=3.6pt,orange!80!black,thick]
+  coordinates {(.10,3) (.50,2) (.80,1)};
+\addlegendentry{SFT + GRPO}
+\node[font=\small,anchor=west] at (axis cs:.92,3) {$+30$ pp};
+\node[font=\small,anchor=west] at (axis cs:.92,2) {$-10$ pp};
+\node[font=\small,anchor=west] at (axis cs:.92,1) {$0$ pp};
+\end{axis}
+\end{tikzpicture}
+\par\smallskip
+{\small Diferencia media \(\displaystyle \frac{30-10+0}{3}\approx 6{,}67\) puntos porcentuales.\par}
+\endgroup

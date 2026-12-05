@@ -1,0 +1,25 @@
+\begin{tikzpicture}
+\pgfplotsset{
+  ppo axis/.style={
+    width=0.48\textwidth, height=4.6cm,
+    xmin=0.4, xmax=1.6, domain=0.4:1.6,
+    axis lines=left, axis line style={black!65},
+    xtick={0.8,1,1.2}, xticklabels={$0{,}8$,$1$,$1{,}2$},
+    ytick=\empty, xlabel={$\rho$}, ylabel={$L_{\mathrm{clip},t}$},
+    label style={font=\small}, tick label style={font=\small},
+    title style={font=\small\bfseries}, clip=false
+  }
+}
+\begin{axis}[ppo axis,title={Ventaja positiva},ymin=0.3,ymax=1.65]
+  \addplot[gray,dashed,domain=1.2:1.6] {x};
+  \addplot[blue!55!black,very thick] coordinates {(0.4,0.4) (1.2,1.2) (1.6,1.2)};
+  \addplot[gray,dotted] coordinates {(1.2,0.3) (1.2,1.2)};
+  \addplot[only marks,mark=*,blue!55!black] coordinates {(1,1)};
+\end{axis}
+\begin{axis}[ppo axis,xshift=0.47\textwidth,title={Ventaja negativa},ymin=-1.65,ymax=-0.3]
+  \addplot[gray,dashed,domain=0.4:0.8] {-x};
+  \addplot[blue!55!black,very thick] coordinates {(0.4,-0.8) (0.8,-0.8) (1.6,-1.6)};
+  \addplot[gray,dotted] coordinates {(0.8,-1.65) (0.8,-0.8)};
+  \addplot[only marks,mark=*,blue!55!black] coordinates {(1,-1)};
+\end{axis}
+\end{tikzpicture}

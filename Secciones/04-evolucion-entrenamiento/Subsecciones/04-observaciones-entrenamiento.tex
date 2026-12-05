@@ -1,7 +1,7 @@
 \section{Del entrenamiento inicial al refinamiento del método}
 \label{sec:observaciones-entrenamiento}
-El SFT inicial muestra una separación entre la pérdida de entrenamiento y la de validación en las últimas épocas. Este comportamiento justifica observar ambos conjuntos al revisar la duración del ajuste, en lugar de seguir únicamente la pérdida calculada durante las actualizaciones.
+En el SFT inicial, la pérdida de validación alcanzó su mínimo en la tercera época y luego volvió a subir. La pérdida de entrenamiento siguió bajando hasta la quinta época (figura~\ref{fig:sft-inicial-curvas}).
 
-En el piloto posterior, la caída de recompensa al retirar las ayudas señala otra dificultad: obtener una respuesta bien puntuada cuando se proporcionan conceptos no equivale a recuperarlos a partir de la consulta. La validación sin ayudas permite seguir esa diferencia durante todo el recorrido, incluso en las etapas donde la recompensa de entrenamiento permanece alta.
+En el piloto con GRPO, la recompensa de entrenamiento fue de 0,924 en el tramo con todas las ayudas. En la validación, que siempre se hizo sin ayudas, la recompensa media pasó de 0,354 antes del entrenamiento a 0,305 al terminarlo (figura~\ref{fig:grpo-piloto-curvas}). Esa serie permite comparar el inicio y el final con el mismo nivel de asistencia.
 
-La evaluación inicial de respuestas también motivó revisar qué se exige en cada rúbrica. La segunda etapa vincula los criterios con las obligaciones de la pregunta y conserva evidencia de la referencia, buscando evitar que detalles secundarios se conviertan en requisitos. El capítulo~\ref{ch:resultados-adaptacion} examina las respuestas mediante HealthBench y distingue ese análisis del contraste con el trabajo externo.
+La evaluación inicial mostró otro problema. El modelo con GRPO cumplió más criterios positivos y también activó más criterios negativos (sección~\ref{sec:resultados-dimensiones}). Ese resultado motivó el cambio de diseño en la segunda etapa, que formuló los criterios a partir de los requisitos de la pregunta y usó la referencia para respaldarlos.

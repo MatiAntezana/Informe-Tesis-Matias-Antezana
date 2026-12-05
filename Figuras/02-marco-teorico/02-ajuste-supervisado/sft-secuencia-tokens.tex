@@ -1,25 +1,38 @@
 \begingroup
 \singlespacing
+\definecolor{sftcontext}{HTML}{AC4A1B}
+\definecolor{sftanswer}{HTML}{376E2E}
+\definecolor{sftmodel}{HTML}{4B96B3}
 \begin{tikzpicture}[>=Stealth,
- token/.style={draw,minimum width=1.25cm,minimum height=0.8cm,font=\small},
- note/.style={align=center,font=\small}]
-\node[note] at (2.5,1.15) {Entrada y contexto};
-\node[note] at (7.5,1.15) {Respuesta de referencia};
-\node[note] at (11.25,1.15) {Padding};
-\foreach \k in {0,...,3} {
- \node[token,fill=gray!15] at (0.625+1.25*\k,0) {$x_{\number\numexpr\k+1\relax}$};
- \node[note] at (0.625+1.25*\k,-0.85) {$0$};
+  token/.style={rounded corners=2pt,minimum width=1.09cm,minimum height=0.60cm,font=\small},
+  note/.style={font=\small,align=center},
+  flow/.style={->,line width=0.65pt}]
+\node[note,text=sftcontext] at (1.725,-0.96) {Entrada y contexto};
+\node[note,text=sftanswer] at (6.325,-0.96) {Respuesta de referencia};
+\node[note,text=black!65] at (9.775,-0.96) {Relleno};
+\foreach \i in {1,...,4}{
+  \pgfmathsetmacro{\contextx}{1.15*(\i-1)}
+  \pgfmathsetmacro{\answerx}{1.15*(\i+3)}
+  \node[token,fill=sftcontext,text=white] at (\contextx,0) {$x_{\i}$};
+  \node[token,fill=sftanswer,text=white] at (\answerx,0) {$y_{\i}$};
+  \node[note,text=sftcontext] at (\contextx,-0.57) {$0$};
+  \node[note,text=sftanswer] at (\answerx,-0.57) {$1$};
 }
-\foreach \k in {0,...,3} {
- \node[token,fill=blue!20] at (5.625+1.25*\k,0) {$y_{\number\numexpr\k+1\relax}$};
- \node[note] at (5.625+1.25*\k,-0.85) {$1$};
+\foreach \position in {9.2,10.35}{
+  \node[token,draw=black!40,dashed,fill=black!4] at (\position,0) {\texttt{pad}};
+  \node[note,text=black!65] at (\position,-0.57) {$0$};
 }
-\foreach \k in {0,1} {
- \node[token,fill=white,dashed] at (10.625+1.25*\k,0) {pad};
- \node[note] at (10.625+1.25*\k,-0.85) {$0$};
-}
-\node[note,anchor=west] at (0,-1.55) {Máscara de pérdida $m_t$: $1$ incluye el token y $0$ lo excluye};
-\draw[->,thick] (0,-2.1)--(10,-2.1);
-\node[note] at (5,-2.6) {Cada token de respuesta se predice con los tokens anteriores};
+\node[rounded corners=4pt,draw=sftmodel,fill=sftmodel!29,
+  minimum width=11.48cm,minimum height=0.62cm,font=\small\bfseries]
+  (model) at (5.175,1.68) {Modelo de lenguaje causal};
+\draw[flow,sftcontext] (3.45,0.35) -- (3.45,1.34);
+\draw[flow,sftanswer] (4.6,0.35) -- (4.6,1.34);
+\draw[flow,sftanswer] (3.45,2.02) -- (3.45,2.39);
+\draw[flow,sftanswer] (4.6,2.02) -- (4.6,2.39);
+\node[token,fill=sftanswer!17,text=sftanswer] at (3.45,2.72) {$\widehat{y}_1$};
+\node[token,fill=sftanswer!17,text=sftanswer] at (4.6,2.72) {$\widehat{y}_2$};
+\node[note,anchor=west,text=black!75] at (5.28,2.72) {Predicciones del siguiente token};
+\draw[flow,black!70] (-0.54,-1.29) -- (8.59,-1.29);
+\node[note] at (4.025,-1.72) {Cada token de la respuesta se predice a partir de los anteriores};
 \end{tikzpicture}
 \endgroup

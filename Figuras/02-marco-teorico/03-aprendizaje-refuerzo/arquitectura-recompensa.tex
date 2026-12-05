@@ -1,0 +1,33 @@
+\begingroup
+\singlespacing
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw=blue!35!black,rounded corners=4pt,fill=blue!5,
+    align=center,text width=3.68cm,inner sep=4pt,font=\small},
+  choice/.style={box,fill=teal!8,minimum height=1.81cm},
+  flow/.style={->,draw=black!65,thick},
+  bus/.style={draw=black!65,thick},
+  feedback/.style={->,draw=blue!50!black,thick,rounded corners=5pt}]
+\node[box,text width=2.3cm] (query) at (0,2.42) {Consulta $x$};
+\node[box,text width=3.2cm] (policy) at (4.45,2.42) {\textbf{Política $\pi_\theta$}};
+\node[box,text width=2.7cm] (answer) at (8.9,2.42) {Respuesta $y$};
+\node[box] (pair) at (4.45,1.13) {Consulta y respuesta\\$(x,y)$};
+\node[choice] (verify) at (0,-0.84) {\textbf{Verificador programático}\\Usa reglas o pruebas del caso};
+\node[choice] (rewardmodel) at (4.45,-0.84) {\textbf{Modelo de}\\\textbf{recompensa}\\Usa preferencias\\aprendidas};
+\node[choice] (judge) at (8.9,-0.84) {\textbf{Modelo juez}\\Aplica la rúbrica\\del caso};
+\node[box] (reward) at (4.45,-2.83) {Recompensa\\escalar $R(x,y)$};
+
+\draw[flow] (query) -- (policy);
+\draw[flow] (policy) -- (answer);
+\draw[flow] (query.south) |- (pair.west);
+\draw[flow] (answer.south) |- (pair.east);
+\draw[bus] (0,0.38) -- (8.9,0.38);
+\draw[flow] (pair.south) -- (rewardmodel.north);
+\draw[flow] (0,0.38) -- (verify.north);
+\draw[flow] (8.9,0.38) -- (judge.north);
+\draw[bus] (verify.south) |- (8.9,-2.04) -- (judge.south);
+\draw[flow] (rewardmodel.south) -- (reward.north);
+\draw[feedback] (reward.south) -- (4.45,-3.68)
+  -- node[below,font=\small] {Actualización de la política}
+  (11.02,-3.68) -- (11.02,3.26) -- (4.45,3.26) -- (policy.north);
+\end{tikzpicture}
+\endgroup

@@ -1,10 +1,28 @@
 \section{Contraste de la metodología con RaR}
 \label{sec:comparacion-rar}
 \label{sec:resultados-modelos}
-La segunda etapa parte de Qwen2.5-3B SFT45k y estudia su adaptación con datos procedentes de RaR. Compararlo con Qwen2.5-7B SFT-90 o con su adaptación mediante GRPO no permitiría aislar el efecto de la metodología, porque también cambian la capacidad del modelo, la supervisión y los datos de aprendizaje. Por esa razón, los modelos de ambas etapas no son comparables entre sí.
+La segunda etapa compara SFT45k y SFT + GRPO sobre Qwen2.5-3B para estudiar el efecto de las nuevas rúbricas y su recompensa.
 
-La función de los experimentos iniciales es aportar evidencia sobre la metodología y orientar su refinamiento. Para estudiar los efectos de las nuevas rúbricas o de su puntuación, las comparaciones deberán realizarse dentro de la segunda etapa, manteniendo constantes las condiciones que no sean objeto del análisis. A su vez, el contraste con los resultados publicados de RaR estará condicionado por la equivalencia que pueda comprobarse en el protocolo, como se establece en la sección~\ref{sec:protocolo-segunda-etapa}.
+\subsection{Resultados del piloto en HealthBench}
+\label{sec:healthbench-segunda-etapa}
+En los mismos 500 casos evaluados con el juez local (sección~\ref{sec:metricas-benchmark}), SFT + GRPO obtuvo un puntaje canónico de 15,30\%, frente al 13,87\% de SFT45k, una diferencia de 1,43 puntos porcentuales. El puntaje histórico local fue de 21,56\% para SFT + GRPO y de 21,26\% para SFT45k, una diferencia de 0,30 puntos porcentuales.
 
-El contraste con RaR se centra en la construcción de las rúbricas y en la forma de convertir sus evaluaciones en recompensa~\cite{gunjal2025rar}. Para interpretar las puntuaciones deben cotejarse el modelo, el SFT previo, los datos utilizados en RL y las condiciones del benchmark, la generación y el juez. Las diferencias que no puedan mantenerse constantes delimitan el alcance de esa comparación.
+La figura~\ref{fig:segunda-etapa-puntajes-globales} reúne ambos puntajes y los resultados por tipo de criterio. En comparación con SFT45k, SFT + GRPO cumplió seis criterios positivos menos y activó 15 criterios negativos menos.
 
-Los registros del piloto permiten analizar el entrenamiento descrito en la sección~\ref{sec:refinamiento-entrenamiento-rar}. La evaluación externa de esta etapa y su contraste numérico con los resultados publicados de RaR no se presentan todavía; por ello, las puntuaciones de HealthBench de la sección anterior corresponden únicamente a las pruebas iniciales con Qwen2.5-7B.
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,trim=0 7bp 0 0,clip]{Figuras/04-resultados/segunda-etapa-puntajes-globales.pdf}
+\caption{Puntajes y criterios de SFT45k y SFT + GRPO.}
+\label{fig:segunda-etapa-puntajes-globales}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\textwidth,trim=0 7bp 0 0,clip]{Figuras/04-resultados/segunda-etapa-ejes.pdf}
+\caption{Puntuaciones por eje de SFT45k y SFT + GRPO.}
+\label{fig:segunda-etapa-ejes}
+\end{figure}
+
+En la comparación por ejes de la figura~\ref{fig:segunda-etapa-ejes}, SFT + GRPO superó a SFT45k en precisión (1,56 puntos porcentuales), seguimiento de instrucciones (1,38) y completitud (1,13). Sus puntajes fueron inferiores en calidad de comunicación (3,61 puntos porcentuales) y comprensión del contexto (1,22).
+
+La evaluación local del piloto aporta una referencia para el contraste con RaR~\cite{gunjal2025rar}. Una comparación numérica con el trabajo publicado requiere comprobar que el modelo de partida, los datos de ajuste y las condiciones de generación y calificación permitan interpretar las diferencias bajo un protocolo comparable.

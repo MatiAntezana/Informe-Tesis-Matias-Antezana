@@ -1,0 +1,16 @@
+\begingroup
+\singlespacing
+\begin{tikzpicture}[>=Stealth,
+  stage/.style={draw=blue!34!black,fill=blue!5,rounded corners=4pt,
+    align=center,text width=3cm,minimum height=1.3cm,font=\small},
+  edge/.style={->,draw=blue!36!black,thick},
+  action/.style={font=\small,align=center}]
+\node[stage] (first) at (0,0) {\textbf{Estado inicial}\\Consulta $x$};
+\node[stage] (second) at (4.8,0) {\textbf{Segundo estado}\\Consulta $x$ y token $y_1$};
+\node[stage] (third) at (9.6,0) {\textbf{Tercer estado}\\Consulta $x$ y tokens $y_1,y_2$};
+\draw[edge] (first) -- node[action,above] {$y_1$} (second);
+\draw[edge] (second) -- node[action,above] {$y_2$} (third);
+\node[action,text=black!75] at (4.8,-1.05)
+  {Cada acción agrega al contexto un token elegido por la política $\pi_\theta$.};
+\end{tikzpicture}
+\endgroup

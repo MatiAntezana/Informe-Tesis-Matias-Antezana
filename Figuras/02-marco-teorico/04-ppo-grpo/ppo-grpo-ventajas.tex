@@ -1,0 +1,78 @@
+\begingroup
+\singlespacing
+\shorthandoff{<>}
+\definecolor{ppogrpotrain}{HTML}{FFF1CC}
+\definecolor{ppogrpofixed}{HTML}{DDEAF5}
+\definecolor{ppogrpooutline}{HTML}{233A54}
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[>=Stealth,
+  box/.style={draw,rounded corners=3pt,fill=white,align=center,
+    minimum height=.63cm,minimum width=1.03cm,font=\small},
+  model/.style={box,draw=ppogrpooutline,line width=.8pt,minimum width=2.02cm,
+    minimum height=.77cm,inner sep=3pt},
+  train/.style={model,fill=ppogrpotrain},
+  fixed/.style={model,fill=ppogrpofixed},
+  flow/.style={->,line width=.55pt},
+  tag/.style={font=\small,fill=white,inner sep=1pt}]
+% PPO
+\node[anchor=west,font=\bfseries\large] at (0,5.87) {PPO};
+\node[box] (pq) at (.55,4.72) {$x$};
+\node[train] (pp) at (2.57,4.72) {Modelo de\\política};
+\node[box] (po) at (4.68,4.72) {$y$};
+\node[fixed] (pref) at (6.78,6.1) {Modelo de\\referencia};
+\node[fixed] (prm) at (6.78,5.12) {Modelo de\\recompensa};
+\node[train] (value) at (6.78,4.14) {Modelo de\\valor};
+\node[font=\normalsize] (sum) at (8.49,5.72) {$\oplus$};
+\node[box] (pr) at (9.66,5.72) {$r$};
+\node[box] (pv) at (9.66,4.14) {$v$};
+\node[box] (gae) at (11.15,4.92) {GAE};
+\node[box] (pa) at (12.85,4.92) {$A$};
+\draw[flow] (pq) -- (pp);
+\draw[flow] (pp) -- (po);
+\draw[flow] (po.east) to[out=22,in=185] (pref.west);
+\draw[flow] (po.east) to[out=8,in=180] (prm.west);
+\draw[flow] (po.east) to[out=-13,in=180] (value.west);
+\draw[flow] (pref.east) to[out=0,in=112] node[tag,above right,pos=.24] {KL} (sum.north);
+\draw[flow] (prm.east) to[out=0,in=-105] (sum.south);
+\draw[flow] (sum) -- (pr);
+\draw[flow] (value) -- (pv);
+\draw[flow] (pr.east) to[out=0,in=155] (gae.west);
+\draw[flow] (pv.east) to[out=0,in=205] (gae.west);
+\draw[flow] (gae) -- (pa);
+\draw[flow] (pa.north) .. controls (12.45,7.23) and (3.28,7.29) .. (pp.north);
+\draw[flow] (gae.south) .. controls (10.9,3.48) and (7.7,3.21) .. (value.south);
+\draw[black!50,dashed,line width=.9pt] (0,3.28) -- (13.49,3.28);
+
+% GRPO
+\node[anchor=west,font=\bfseries\large] at (0,2.68) {GRPO};
+\node[box] (gq) at (.55,1.15) {$x$};
+\node[train] (gp) at (2.57,1.15) {Modelo de\\política};
+\foreach \position in {4.68,9.28,12.85}
+  \fill[black!6,rounded corners=5pt] (\position-.67,-.23) rectangle (\position+.67,2.45);
+\foreach \position/\symbol in {4.68/y,9.28/r,12.85/A}{
+  \node[box] at (\position,2.00) {$\symbol_1$};
+  \node[box] at (\position,1.15) {$\symbol_2$};
+  \node at (\position,.60) {$\cdots$};
+  \node[box] at (\position,.16) {$\symbol_G$};
+}
+\node[fixed] (gref) at (6.78,2.21) {Modelo de\\referencia};
+\node[fixed] (grm) at (6.78,1.15) {Modelo de\\recompensa};
+\node[box,minimum width=1.55cm,minimum height=.79cm] (group) at (11.07,1.15) {Cálculo\\por grupo};
+\draw[flow] (gq) -- (gp);
+\draw[flow] (gp) -- (4.01,1.15);
+\draw[flow] (5.35,1.15) -- (grm);
+\draw[flow] (5.35,1.15) to[out=25,in=180] (gref.west);
+\draw[flow] (grm) -- (8.61,1.15);
+\draw[flow] (9.95,1.15) -- (group);
+\draw[flow] (group) -- (12.18,1.15);
+\draw[flow] (12.85,2.45) .. controls (12.73,3.38) and (3.22,3.42) .. (gp.north);
+\draw[flow] (gref.north) .. controls (6.77,2.85) and (3.46,2.87) ..
+  node[tag,above,pos=.29] {KL} (gp.north east);
+
+% Leyenda común
+\fill[black!6,rounded corners=6pt] (13.77,1.9) rectangle (16.05,4.74);
+\node[train,minimum width=1.9cm] at (14.91,3.99) {Modelos\\entrenables};
+\node[fixed,minimum width=1.9cm] at (14.91,2.62) {Modelos\\congelados};
+\end{tikzpicture}%
+}
+\endgroup

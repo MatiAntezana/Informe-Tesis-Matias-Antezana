@@ -1,0 +1,28 @@
+\begingroup
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.73\textwidth,height=4.6cm,
+  axis lines=left,axis line style={black!65},
+  xmin=.45,xmax=3.55,ymin=-.47,ymax=1.10,
+  xtick={1,2,3},xticklabels={Caso A,Caso B,Caso C},
+  ytick={-.2,0,.2,.4,.6,.8},
+  yticklabels={$-0{,}2$,$0$,$0{,}2$,$0{,}4$,$0{,}6$,$0{,}8$},
+  ylabel={Puntaje crudo},
+  label style={font=\small},tick label style={font=\small},
+  ymajorgrids,grid style={black!12}
+]
+\addplot[ybar,bar shift=0pt,bar width=20pt,fill=orange!54,draw=orange!80!black]
+  coordinates {(1,-.2)};
+\addplot[ybar,bar shift=0pt,bar width=20pt,fill=blue!28,draw=blue!55!black]
+  coordinates {(2,.6) (3,.8)};
+\addplot[black!65] coordinates {(.45,0) (3.55,0)};
+\node[font=\small,anchor=north] at (axis cs:1,-.21) {$-0{,}20$};
+\node[font=\small,anchor=south] at (axis cs:2,.62) {$0{,}60$};
+\node[font=\small,anchor=south] at (axis cs:3,.82) {$0{,}80$};
+\end{axis}
+\end{tikzpicture}
+\par\smallskip
+{\small Promedio crudo
+\(\displaystyle \frac{-0{,}20+0{,}60+0{,}80}{3}=0{,}40\)
+\quad $\longrightarrow$ \quad \textbf{Puntaje global 40~\%}\par}
+\endgroup

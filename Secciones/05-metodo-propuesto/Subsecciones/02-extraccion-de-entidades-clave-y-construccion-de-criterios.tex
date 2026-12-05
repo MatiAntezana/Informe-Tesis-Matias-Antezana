@@ -1,25 +1,28 @@
-\section{Construcción y refinamiento de rúbricas a partir de referencias}
+\section{Diseño de rúbricas: de entidades clave a obligaciones de la consulta}
 \label{sec:metodo-criterios}
-En la primera etapa, se denominan entidades clave a los conceptos y expresiones relevantes de las respuestas de referencia que se utilizan como unidades de supervisión de la recompensa. El término incluye diagnósticos, localizaciones anatómicas, medicamentos, pruebas y profesionales, además de expresiones que describen acciones recomendadas o la evolución de un problema, de modo que no se restringe a entidades nombradas en sentido estricto. Los siguientes ejemplos presentan una selección real de expresiones de una de las rúbricas del conjunto central, conservando el idioma de los datos originales:
 
-\begingroup
-\begin{itemize}
-\item \textbf{Boil:} representa un posible diagnóstico mencionado en la respuesta de referencia.
-\item \textbf{pubic or groin area:} identifica la localización anatómica del problema descrito.
-\item \textbf{resolved on its own:} describe la evolución del problema y su resolución espontánea.
-\item \textbf{physical check:} recoge la evaluación física recomendada en la respuesta.
-\item \textbf{Surgeon:} identifica al cirujano como uno de los profesionales mencionados.
-\item \textbf{GP doctor:} identifica al médico general como otro de los profesionales mencionados.
-\end{itemize}
-\endgroup
+\paragraph{Diseño a partir de entidades clave.}
+En la primera etapa, las unidades de supervisión se construyeron a partir de conceptos y expresiones de la respuesta de referencia. Por ejemplo, una rúbrica conservó \textit{Boil} como posible diagnóstico y \textit{pubic or groin area} como localización. Las formas normalizadas, los lemas y los alias facilitaban su reconocimiento, y las comprobaciones adicionales buscaban identificar cantidades, relaciones y acciones. Sin embargo, reconocer dos conceptos próximos o una expresión de posibilidad no garantiza que la respuesta establezca la relación clínica esperada.
 
-Cada entidad se conserva con un identificador, un peso y una representación léxica que incluye formas normalizadas, lemas, alias y términos considerados esenciales para reconocerla. A partir de esa información se preparan criterios de presencia y, cuando corresponde, criterios de cantidades, postura, relaciones y acciones. Los primeros comprueban valores y unidades asociados a un concepto, mientras que la postura busca distinguir, por ejemplo, una posibilidad de una recomendación. Por su parte, las relaciones se aproximan mediante la presencia de conceptos en una misma oración y su cercanía en tokens, y las acciones se reconocen mediante expresiones compatibles con la familia de acción esperada.
+\paragraph{Diseño de criterios a partir de la consulta.}
+En la segunda etapa se utilizaron las preguntas y respuestas de referencia de RaR-Medicine~\cite{gunjal2025rar}, pero se generaron rúbricas propias. La pregunta determina los requisitos que deben evaluarse; la referencia aporta evidencia para formularlos, sin convertir cada detalle que contiene en un requisito. Los diagnósticos, medicamentos y demás entidades clínicas siguen formando parte del contenido evaluado, pero ya no se puntúan como menciones aisladas. Si la pregunta pide identificar una sustancia cuyo nivel está elevado, nombrarla sin expresar el sentido del cambio no cumple el criterio. En cambio, si solo se pide identificar un diagnóstico, una respuesta directa puede obtener todo el crédito.
 
-Estas comprobaciones buscan conservar algo más que una lista de palabras, aunque su implementación sigue siendo una aproximación. La aparición de una expresión de posibilidad en una oración no garantiza que modifique el diagnóstico correcto, del mismo modo que dos conceptos cercanos no necesariamente mantienen la relación clínica esperada. Además, la extracción puede conservar fragmentos poco pertinentes, como ocurre en la misma muestra con una referencia a una consulta de seguimiento de pago. Por ello, la selección de entidades también debe revisarse y no puede asumirse que toda expresión extraída constituye un criterio clínico útil.
+El modelo de lenguaje clasificó cada consulta como respuesta directa, explicación o múltiples acciones; enumeró sus obligaciones explícitas y propuso criterios esenciales o adicionales vinculados a ellas. Para cada criterio especificó el significado exigido, las alternativas aceptables, lo que constituía evidencia insuficiente y, cuando era pertinente, restricciones sobre polaridad, certeza, temporalidad o parámetros. A partir de esa salida, el código asignó identificadores y pesos, consolidó los vínculos entre obligaciones, criterios y fragmentos de referencia, y verificó su estructura y trazabilidad. La identificación de las obligaciones fue semántica: no se obtuvo mediante reglas léxicas.
 
+La referencia se tomó como válida para este experimento, pero no se asumió que fuera completa. Si la consulta pedía una explicación, una comparación o una consecuencia sin respaldo suficiente en la referencia, la obligación se registraba como no respaldada y la rúbrica se excluía de la exportación para entrenamiento o validación. La revisión cruzada mediante otra réplica del modelo contrastó la rúbrica con la pregunta y la referencia antes de aceptar su exportación. Fue un control automático de fidelidad, no una validación clínica humana.
 
-En la segunda etapa, la construcción parte de las obligaciones explícitas de la pregunta y utiliza la respuesta de referencia para fundamentar los criterios. El objetivo es exigir el contenido necesario para resolver la consulta, sin convertir cada detalle de la referencia en un requisito adicional. Por ello, se identifica si la tarea solicita una respuesta directa, una explicación o varias acciones y se vincula cada criterio con la obligación que evalúa.
+Por ejemplo, una consulta del conjunto de entrenamiento pedía enumerar las prestaciones especializadas disponibles en hospitales de distrito en el marco del programa NPCDCS. La tabla~\ref{tab:metodo-ejemplo-rubrica-v29} muestra dos de los ocho criterios de la rúbrica. En este caso, mencionar cada prestación cuenta porque la pregunta pide enumerarlas; no se exige repetir la explicación que acompaña a cada una en la referencia.
 
-Cada criterio evalúa un requisito concreto de la consulta y se vincula con un fragmento de la referencia. También indica qué respuestas equivalentes se aceptan y qué menciones resultarían insuficientes. Por ejemplo, si la consulta pide identificar una sustancia cuyo nivel está elevado, nombrarla sin indicar el sentido del cambio no cubre el requisito completo. El criterio conserva esa relación y su polaridad, y registra la certeza, las condiciones temporales o los parámetros cuando son necesarios para interpretar la respuesta. Si la referencia no permite fundamentar un requisito solicitado, se registra la falta de cobertura.
-
-La generación y la revisión mediante modelos de lenguaje se acompañan de comprobaciones estructurales y de correspondencia con la evidencia. Este control busca mejorar la fidelidad de la rúbrica a la consulta y a la referencia, aunque no constituye una revisión médica de su corrección. Los criterios aceptados se clasifican como esenciales o adicionales y se puntúan con la formulación correspondiente a la segunda etapa, descrita en la sección~\ref{sec:metodo-recompensa}.
+\begin{table}[htbp]
+\centering
+\caption[Extracto de una rúbrica de la segunda etapa.]{Extracto de la rúbrica de la segunda etapa para la muestra \texttt{rar-b4b6019f5cdfad5be224b5d1}.}
+\label{tab:metodo-ejemplo-rubrica-v29}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}
+\toprule
+Vínculo & Criterio esencial & Fragmento de referencia \\
+\midrule
+O01 $\to$ C01 & Mencionar los servicios de consulta externa. & \textit{Outpatient Departments (OPD)} \\
+O02 $\to$ C02 & Mencionar los laboratorios de diagnóstico. & \textit{Diagnostic Laboratories} \\
+\bottomrule
+\end{tabularx}
+\end{table}
